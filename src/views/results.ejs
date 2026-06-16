@@ -1,0 +1,136 @@
+<div class="results">
+  <h2>Results</h2>
+
+  <section class="result-block summary">
+    <h3>Summary</h3>
+    <div class="kv">
+      <div><span>Average diameter</span><strong><%= results.geometry.diameter.toFixed(3) %> m</strong></div>
+      <div><span>Useful water height</span><strong><%= results.geometry.usefulWaterHeight.toFixed(2) %> m</strong></div>
+      <div><span>Net capacity</span><strong><%= results.geometry.netCapacityKL.toFixed(2) %> kL</strong></div>
+      <div><span>vs target</span><strong><%= results.geometry.pctOfRequired.toFixed(1) %> %</strong></div>
+      <div><span>Panel-rings</span><strong><%= results.geometry.panelRingCount %></strong></div>
+      <div><span>Panels per ring</span><strong><%= results.shell[0] && results.shell[0].panelCount %></strong></div>
+    </div>
+  </section>
+
+  <section class="result-block">
+    <h3>Shell — per-ring plate sizing</h3>
+    <table class="result-table">
+      <thead>
+        <tr><th>Ring</th><th>Depth (m)</th><th>Head (m)</th><th>S_allow (MPa)</th><th>t req (mm)</th><th>t selected (mm)</th><th>Panels</th></tr>
+      </thead>
+      <tbody>
+        <% results.shell.forEach(function(r) { %>
+          <% if (r.active) { %>
+            <tr>
+              <td><%= r.ringNumber %></td>
+              <td><%= r.depthFromTop %></td>
+              <td><%= r.head %></td>
+              <td><%= r.sAllow %></td>
+              <td><%= r.tReqMm %></td>
+              <td><strong><%= r.tSelectedMm %></strong></td>
+              <td><%= r.panelCount %></td>
+            </tr>
+          <% } %>
+        <% }); %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="result-block">
+    <h3>Bolted joints — per-ring</h3>
+    <table class="result-table">
+      <thead>
+        <tr><th>Ring</th><th>ft1 (MPa)</th><th>P shear (kN)</th><th>S min (mm)</th><th>f hole (N/mm²)</th><th>f shear (N/mm²)</th><th>Warnings</th></tr>
+      </thead>
+      <tbody>
+        <% results.bolts.forEach(function(b) { %>
+          <% if (b.active) { %>
+            <tr>
+              <td><%= b.ringNumber %></td>
+              <td><%= b.ft1Mpa %></td>
+              <td><%= b.pShearKn %></td>
+              <td><%= b.sMin %></td>
+              <td><%= b.fHoleNmm2 %></td>
+              <td><%= b.fShearNmm2 %></td>
+              <td><% b.warnings.forEach(function(w) { %><span class="warn">⚠ <%= w %></span><% }); %></td>
+            </tr>
+          <% } %>
+        <% }); %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="result-block">
+    <h3>Stiffeners</h3>
+    <div class="kv">
+      <div><span>Stiffener rings</span><strong><%= results.stiffeners.ringCount %></strong></div>
+      <div><span>Stiffener thickness</span><strong><%= results.stiffeners.stiffenerThicknessMm %> mm</strong></div>
+      <div><span>Stiffener plates total</span><strong><%= results.stiffeners.stiffenerPlateCount %></strong></div>
+      <div><span>Brackets total</span><strong><%= results.brackets.totalBrackets %></strong></div>
+    </div>
+  </section>
+
+  <section class="result-block">
+    <h3>Foundation slab</h3>
+    <div class="kv">
+      <div><span>Slab diameter</span><strong><%= results.slab.slabDiameterM %> m</strong></div>
+      <div><span>Slab thickness</span><strong><%= results.slab.thicknessMm %> mm</strong></div>
+      <div><span>Mesh REF</span><strong><%= results.slab.meshRef %></strong></div>
+      <div><span>Concrete</span><strong><%= results.slab.concreteVolumeM3 %> m³</strong></div>
+      <div><span>Mesh sheets</span><strong><%= results.slab.meshSheets %></strong></div>
+      <div><span>Stools (Y10)</span><strong><%= results.slab.stoolCount %></strong></div>
+    </div>
+  </section>
+
+  <section class="result-block">
+    <h3>Wind / SANS 10160</h3>
+    <div class="kv">
+      <div><span>vb (m/s)</span><strong><%= results.wind.vbMs %></strong></div>
+      <div><span>vb,peak (m/s)</span><strong><%= results.wind.vbPeakMs %></strong></div>
+      <div><span>vp(z) (m/s)</span><strong><%= results.wind.vpMs %></strong></div>
+      <div><span>qp (Pa)</span><strong><%= results.wind.qpPa %></strong></div>
+      <div><span>Re</span><strong><%= results.wind.Re %></strong></div>
+      <div><span>cr(z)</span><strong><%= results.wind.cr %></strong></div>
+    </div>
+  </section>
+
+  <section class="result-block">
+    <h3>Bill of materials</h3>
+    <table class="result-table">
+      <thead><tr><th>Item</th><th>Quantity / Mass</th></tr></thead>
+      <tbody>
+        <% Object.entries(results.bom.panelMassByThicknessKg).forEach(function(pair) { %>
+          <tr><td>Panels (<%= pair[0] %> mm)</td><td><%= pair[1] %> kg</td></tr>
+        <% }); %>
+        <tr><td>Total panel mass</td><td><strong><%= results.bom.totalPanelMassKg %> kg</strong></td></tr>
+        <tr><td>Stiffener mass</td><td><%= results.bom.stiffenerMassKg %> kg</td></tr>
+        <tr><td>Bolts (count)</td><td><%= results.bom.totalBoltCount %></td></tr>
+        <tr><td>Bolt mass (12 × 30 mm)</td><td><%= results.bom.boltMassKg %> kg</td></tr>
+        <tr><td>Silicone</td><td><%= results.bom.siliconeLitres %> L (5 mm bead)</td></tr>
+        <tr><td>Slab concrete mass</td><td><%= results.bom.slabConcreteMassKg %> kg</td></tr>
+        <tr><td><strong>Total shell mass</strong></td><td><strong><%= results.bom.totalShellMassKg %> kg</strong></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="result-block">
+    <h3>Stability</h3>
+    <div class="kv">
+      <div><span>Wind overturning moment</span><strong><%= results.stability.overturningMomentKnm %> kNm</strong></div>
+      <div><span>Shell righting moment</span><strong><%= results.stability.shellRightingKnm %> kNm</strong></div>
+      <div><span>Slab righting moment</span><strong><%= results.stability.slabRightingKnm %> kNm</strong></div>
+      <div><span>Total righting</span><strong><%= results.stability.totalRightingKnm %> kNm</strong></div>
+      <div><span>FOS</span><strong class="<%= results.stability.fos > 1.5 ? 'ok' : 'danger' %>"><%= results.stability.fos %></strong></div>
+      <div><span>Verdict</span><strong><%= results.stability.fosVerdict %></strong></div>
+    </div>
+    <h4>HD bolts</h4>
+    <div class="kv">
+      <div><span>HD bolt count</span><strong><%= results.stability.hdBolt.count %></strong></div>
+      <div><span>Allowable tensile</span><strong><%= results.stability.hdBolt.allowableTensileKn %> kN</strong></div>
+      <div><span>Uplift</span><strong><%= results.stability.hdBolt.upliftKn %> kN</strong></div>
+      <div><span>FOS</span><strong class="<%= results.stability.hdBolt.fos > 1.5 ? 'ok' : 'danger' %>"><%= results.stability.hdBolt.fos %></strong></div>
+      <div><span>Verdict</span><strong><%= results.stability.hdBolt.verdict %></strong></div>
+    </div>
+  </section>
+</div>

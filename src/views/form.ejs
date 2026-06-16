@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rhino Tank Designer</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Rhino Tank Designer</h1>
+      <p class="subtitle">Bolted-plate reservoir tank sizing tool</p>
+    </div>
+  </header>
+
+  <main>
+    <% if (errors) { %>
+      <div class="errors">
+        <% errors.forEach(function(e) { %>
+          <p><%= e %></p>
+        <% }); %>
+      </div>
+    <% } %>
+
+    <div class="layout">
+      <form method="POST" action="/calculate" class="input-form">
+        <% sections.forEach(function(section) { %>
+          <fieldset>
+            <legend><%= section.title %></legend>
+            <div class="grid">
+              <% section.fields.forEach(function(f) { %>
+                <label class="field">
+                  <span class="label-text"><%= f.label %><% if (f.unit) { %> <small>(<%= f.unit %>)</small><% } %></span>
+                  <% if (f.type === 'select') { %>
+                    <select name="<%= f.key %>">
+                      <% f.options.forEach(function(opt) { %>
+                        <option value="<%= opt %>" <%= String(values[f.key]) === String(opt) ? 'selected' : '' %>><%= opt %></option>
+                      <% }); %>
+                    </select>
+                  <% } else { %>
+                    <input
+                      type="number"
+                      name="<%= f.key %>"
+                      value="<%= values[f.key] %>"
+                      <% if (f.step) { %>step="<%= f.step %>"<% } else { %>step="any"<% } %>
+                      <% if (f.min !== undefined) { %>min="<%= f.min %>"<% } %>
+                      <% if (f.max !== undefined) { %>max="<%= f.max %>"<% } %>
+                    >
+                  <% } %>
+                  <% if (f.hint) { %><small class="hint"><%= f.hint %></small><% } %>
+                </label>
+              <% }); %>
+            </div>
+          </fieldset>
+        <% }); %>
+
+        <fieldset>
+          <legend>Per-ring Overrides (top → bottom)</legend>
+          <div class="ring-table-wrap">
+            <table class="ring-table">
+              <thead>
+                <tr>
+                  <th>Ring</th>
+                  <% ringFields.forEach(function(rf) { %>
+                    <th><%= rf.label %></th>
+                  <% }); %>
+                </tr>
+              </thead>
+              <tbody>
+                <% values.rings.forEach(function(ring, idx) { %>
+                  <tr>
+                    <td><strong><%= idx + 1 %></strong></td>
+                    <% ringFields.forEach(function(rf) { %>
+                      <td>
+                        <% if (rf.options) { %>
+                          <select name="ring<%= idx %>_<%= rf.key %>">
+                            <% rf.options.forEach(function(opt) { %>
+                              <option value="<%= opt %>" <%= String(ring[rf.key]) === String(opt) ? 'selected' : '' %>><%= opt %></option>
+                            <% }); %>
+                          </select>
+                        <% } else { %>
+                          <input type="number" step="any" name="ring<%= idx %>_<%= rf.key %>" value="<%= ring[rf.key] %>">
+                        <% } %>
+                      </td>
+                    <% }); %>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button type="submit">Calculate</button>
+        </div>
+      </form>
+
+      <aside class="results-pane">
+        <% if (!results) { %>
+          <div class="placeholder">
+            <h2>Results</h2>
+            <p>Enter the tank parameters and click <strong>Calculate</strong>.</p>
+            <p class="muted">The full design (geometry → shell → bolts → stiffeners → slab → wind → BOM → stability) appears here.</p>
+          </div>
+        <% } else { %>
+          <%- include('results', { results: results }) %>
+        <% } %>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <small>v0.1 · <a href="/healthz">healthz</a> · ported from REV 10 (2026-06-16)</small>
+  </footer>
+</body>
+</html>
